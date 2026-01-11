@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.manifest
+*.spec
+
+# Virtual Environments
+venv/
+env/
+.env
+
+# IDEs
+.vscode/
+.idea/
+
+# ComfyUI Related
+# 忽略具体的输出图片，只保留代码
+output/
+temp/
+
+# Configuration
+# 忽略具体的配置文件，只保留示例
+config/settings.json
+!config/settings.example.json
+
+# Logs
+*.log
+error_log.txt

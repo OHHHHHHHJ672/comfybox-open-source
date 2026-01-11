@@ -1,0 +1,30 @@
+{
+  "name": "Z-Image Turbo 生成",
+  "description": "Auto generated workflow config",
+  "inputs": [
+    {
+      "key": "width",
+      "label": "Width",
+      "type": "number",
+      "default": 1920,
+      "target_node_id": "7",
+      "target_field": "width"
+    },
+    {
+      "key": "height",
+      "label": "Height",
+      "type": "number",
+      "default": 1088,
+      "target_node_id": "7",
+      "target_field": "height"
+    },
+    {
+      "key": "text",
+      "label": "Text",
+      "type": "textarea",
+      "default": "“3D 卡通风格，一个可爱的年轻女孩（穿着粉色连衣裙、粉色发带），抱着装满福利礼品的红色大礼盒（礼盒里有红包、金币，礼物盒），背景是夜晚的城市街道（有便利店、模糊的行人），画面左侧写着超大的醒目的红色文字‘新人限时福利 充值三重礼（至高省 42 元话费）’，整体色彩鲜艳、氛围热闹，商业活动宣传图风格，8K 高清，细节丰富”",
+      "target_node_id": "9",
+      "target_field": "text"
+    }
+  ]
+}

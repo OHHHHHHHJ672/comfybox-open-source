@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ComfyUI 助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+        .loader { border: 3px solid #f3f3f3; border-top: 3px solid #3b82f6; border-radius: 50%; width: 24px; height: 24px; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .result-img { transition: transform 0.2s; cursor: zoom-in; }
+        .result-img:hover { transform: scale(1.02); }
+        
+        /* Tab 选中样式 */
+        .tab-btn.active { border-bottom: 2px solid #2563eb; color: #2563eb; font-weight: bold; }
+        
+        /* 刷新按钮旋转动画 */
+        .spin-anim { animation: spin 0.5s linear; }
+    </style>
+</head>
+<body class="bg-gray-100 h-screen flex overflow-hidden text-gray-800">
+
+    <div class="w-64 bg-white border-r flex flex-col shadow-sm z-10 select-none">
+        
+        <div class="p-4 border-b bg-gray-50">
+            <div class="flex justify-between items-center mb-1">
+                <h1 class="text-lg font-bold text-gray-700">🚀 ComfyUI 助手</h1>
+                <button id="refresh-btn" onclick="refreshWorkflows()" class="p-1 hover:bg-gray-200 rounded-full transition text-gray-500 hover:text-blue-600" title="刷新工作流列表">
+                    🔄
+                </button>
+            </div>
+            <div id="conn-status" class="text-xs text-gray-400 truncate">检测中...</div>
+        </div>
+
+        <div class="flex-1 overflow-y-auto p-2 space-y-1" id="workflow-list"></div>
+        
+        <div class="p-3 border-t bg-gray-50">
+            <button onclick="toggleSettings()" class="w-full flex items-center justify-center gap-2 text-sm text-gray-600 hover:bg-gray-200 p-2 rounded transition">
+                ⚙️ 切换模式 / 设置
+            </button>
+        </div>
+    </div>
+
+    <div class="flex-1 flex flex-col relative bg-gray-50">
+        <div id="welcome-screen" class="flex-1 flex flex-col items-center justify-center text-gray-400 select-none">
+            <div class="text-6xl mb-4">🎨</div>
+            <p class="text-lg">请在左侧选择一个工作流开始</p>
+            <p class="text-sm mt-2 text-gray-300">添加新文件夹后，点击左上角 🔄 刷新</p>
+        </div>
+
+        <div id="workspace" class="hidden flex-1 flex flex-row h-full overflow-hidden p-6 gap-6">
+            <div class="w-1/3 bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col overflow-hidden">
+                <div class="p-4 border-b bg-gray-50">
+                    <h2 id="current-title" class="font-bold text-gray-800">参数设置</h2>
+                    <p id="current-desc" class="text-xs text-gray-500 mt-1"></p>
+                </div>
+                <div class="flex-1 overflow-y-auto p-5 space-y-5" id="form-container"></div>
+                <div class="p-5 border-t bg-white">
+                    <button id="gen-btn" onclick="generate()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-md transition flex items-center justify-center gap-2">
+                        <span>✨ 开始生成</span>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 bg-white rounded-xl shadow-sm border border-gray-200 flex flex-col overflow-hidden relative">
+                <div class="p-3 border-b bg-gray-50 text-sm font-medium text-gray-600">生成结果</div>
+                <div id="result-area" class="flex-1 overflow-y-auto p-4 flex flex-col items-center gap-4 bg-gray-50/50">
+                    <p class="text-gray-400 text-sm mt-10">图片将显示在这里</p>
+                </div>
+                <div id="loading" class="hidden absolute inset-0 bg-white/80 backdrop-blur-sm flex flex-col items-center justify-center z-20">
+                    <div class="loader mb-3"></div>
+                    <p id="loading-text" class="text-blue-600 font-medium">处理中...</p>
+                </div>
+            </div>
+        </div>
+        <div id="settings-modal" class="hidden absolute inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
+            <div class="bg-white p-0 rounded-xl shadow-2xl w-[450px] overflow-hidden">
+                <div class="p-6">
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-2">本地 ComfyUI 地址</label>
+                    <input id="local-host" type="text" class="w-full border p-2 rounded mb-4 focus:border-blue-500 outline-none" placeholder="127.0.0.1:8188">
+                    <div class="mt-6 flex justify-end gap-3 pt-4 border-t">
+                        <button onclick="toggleSettings()" class="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">取消</button>
+                        <button onclick="saveSettings()" class="px-4 py-2 bg-blue-600 text-white rounded-lg">保存并应用</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="image-modal" class="hidden fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-center p-4 select-none" onclick="closeImageModal()">
+        <img id="modal-img" src="" class="max-h-[80vh] max-w-[90vw] shadow-2xl rounded object-contain" onclick="event.stopPropagation()">
+        <div class="mt-6 flex gap-4" onclick="event.stopPropagation()">
+            <button id="copy-btn" onclick="copyImageToClipboard()" class="px-6 py-2 bg-gray-800 text-white border border-gray-600 rounded-full">📋 复制</button>
+            <button id="save-btn" onclick="saveImageViaPython()" class="px-6 py-2 bg-blue-600 text-white rounded-full">⬇️ 另存为...</button>
+            <button onclick="closeImageModal()" class="px-6 py-2 bg-white text-gray-800 rounded-full">✕ 关闭</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

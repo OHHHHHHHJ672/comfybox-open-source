@@ -1,0 +1,3 @@
+pywebview
+websocket-client
+requests
